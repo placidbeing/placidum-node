@@ -4,7 +4,6 @@
     var D2R = Math.PI / 180, R2D = 180 / Math.PI, P = 29.530588, REF = Date.UTC(2000, 0, 6, 18, 14); // new moon, lunation 953 (Brown)
     var LAT = 36.824222, LON = 12.012444, J2000 = Date.UTC(2000, 0, 1, 12);
     var MARIA = [["A", "Mare Crisium", "Palus Maeotis"], ["B", "Mare Foecunditatis", "Mare Caspium"], ["C", "Mare Nectaris", "Sinus Athen. et Sin. extr. Ponti"], ["D", "Mare Tranquillitatis", "Pontus Euxinus"], ["E", "Mare Serenitatis", "Pontus Euxinus"], ["F", "Lacus Somniorum", "Sinus Cercinites"], ["G", "Lacus Mortis", "Montes Peuce"], ["H", "Palus Somni", "Lacus Corocondametis"], ["I", "Mare Frigoris", "Mare Hyperboreum"], ["K", "Mare Vaporum", "Propontis"], ["L", "Sinus Aestuum", "Mare Adriaticum"], ["M", "Mare Nubium", "Mare Pamphilium"], ["N", "Mare Humorum", "Sinus Sirbonis et Mare Aegyptiacum"], ["O", "Sinus Epidemiarum", "Insulae Didymae"], ["P", "Oceanus Procellarum", "Mare Eoum et Maris Mediterranei pars"], ["Q", "Mare Imbrium", "Maris Mediterranei pars septentrionalis"], ["R", "Sinus Iridum", "Sinus Apollinis"], ["S", "Sinus Roris", "Sinus Hyperboreus"]], CRATERS = [[4, "Langrenus", "Insula maior"], [8, "Petavius", "Petra Sogdiana"], [10, "Endymion", "Lacus Hyperboreus superior"], [13, "Atlas", "Pars Montium Macrocemniorum"], [15, "Hercules", "Pars Montium Macrocemniorum"], [20, "Posidonius", "Insula Macra"], [22, "Theophilus", "Pars Montis Moschi"], [27, "Aristoteles", "Mons Serrorum"], [28, "Eudoxus", "Mons Carpathes"], [29, "Menelaus", "Byzantium"], [33, "Manilius", "Insula Besbicus"], [39, "Hipparchus", "Mons Olympus"], [46, "Archimedes", "Mons Argentarius"], [47, "Ptolemaeus", "Mons Sipylus"], [48, "Arzachel", "Mons Cragus"], [49, "Alphonsus", "Mons Masicytus"], [53, "Plato", "Lacus Niger maior"], [54, "Tycho", "Mons Sinai"], [55, "Eratosthenes", "Insula Vulcania"], [59, "Clavius", "Desertum Hevila"], [62, "Landsbergius", "Insula Malta"], [64, "Copernicus", "Mons Aetna"], [66, "Pytheas", "Insula Sardinia"], [68, "Bullialdus", "Insula Creta"], [70, "Reinhold", "Mons Neptunus"], [75, "Kepler", "Loca paludosa"], [76, "Gassendus", "Mons Cataractes"], [78, "Aristarchus", "Mons Porphyrites"], [84, "Pythagoras", "ad Sinum Hyperboreum"], [86, "Grimaldus", "Palus Maraeotis"]];
-    var ROME = { timeZone: 'Europe/Rome' };
     function romeParts(t) {
       var out = {};
       try {
@@ -88,7 +87,7 @@
                lunation: 953 + n, nextNew: nextNew, nextFull: nextFull, sincePlate: sincePlate };
     }
     function render() {
-      var r = reckon(), t = r.t, night = r.night, name = r.name, age = r.age, lit = r.lit, L = { chi: r.chi }, up = r.up, sky = r.sky, ev = r.ev, rot = r.rot, n = r.lunation - 953, nextNew = r.nextNew, nextFull = r.nextFull, sincePlate = r.sincePlate;
+      var r = reckon(), t = r.t, night = r.night, name = r.name, age = r.age, lit = r.lit, up = r.up, sky = r.sky, ev = r.ev, rot = r.rot, nextNew = r.nextNew, nextFull = r.nextFull, sincePlate = r.sincePlate;
       var seal = document.getElementById('moon-seal');
       seal.src = 'assets/moon/moon-' + pad(night) + '.webp';
       seal.style.transform = 'rotate(' + rot.toFixed(1) + 'deg)';
@@ -96,13 +95,13 @@
       var where = up ? 'altitude ' + (sky.alt < 0 ? '−' : '+') + Math.abs(sky.alt).toFixed(0) + '° · azimuth ' + sky.az.toFixed(0) + '° ' + compass(sky.az)
                      : 'below the horizon';
       var rows = [['Date', fmt(t) + ' · night ' + pad(night)], ['Age', age.toFixed(1) + ' days'],
-        ['Illuminated', Math.round(lit * 100) + ' % of the disc'], ['Bright limb', 'position angle ' + L.chi.toFixed(0) + '°'],
+        ['Illuminated', Math.round(lit * 100) + ' % of the disc'], ['Bright limb', 'position angle ' + r.chi.toFixed(0) + '°'],
         ['At 21 h 30', where + (up ? ' · parallactic angle ' + (sky.q < 0 ? '−' : '+') + Math.abs(sky.q).toFixed(0) + '°' : '')],
         ['Turned', (rot < 0 ? '−' : '+') + Math.abs(rot).toFixed(0) + '° from north-up'],
         ['Moonrise', ev.rise ? hm(ev.rise) + ' · bearing ' + topo(ev.rise).az.toFixed(0) + '° ' + compass(topo(ev.rise).az) : 'none this night'],
         ['Meridian', ev.transit ? hm(ev.transit) + ' · altitude +' + topo(ev.transit).alt.toFixed(0) + '°' : 'none this night'],
         ['Moonset', ev.set ? hm(ev.set) + ' · bearing ' + topo(ev.set).az.toFixed(0) + '° ' + compass(topo(ev.set).az) : 'none this night'],
-        ['Lunation', (953 + n) + ' (Brown)'],
+        ['Lunation', r.lunation + ' (Brown)'],
         ['Next new moon', fmt(nextNew, true) + ' local'], ['Next full moon', fmt(nextFull, true) + ' local'],
         ['Since the plate', sincePlate.toLocaleString('en-GB') + ' lunations since 1748']];
       var html = '';

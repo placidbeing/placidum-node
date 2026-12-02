@@ -9,30 +9,19 @@ html {
 *, *::before, *::after { box-sizing: inherit; }
 html, body { margin: 0; padding: 0; }
 img, svg, video, canvas, audio, iframe { display: block; max-width: 100%; height: auto; }
-picture { display: block; }
 button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ===== CSS Custom Properties ===== */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --background: 30 15% 8%;
   --foreground: 48 12% 88%;
   --card: 30 18% 10%;
-  --card-foreground: 48 12% 88%;
   --popover: 30 18% 10%;
-  --popover-foreground: 48 12% 88%;
-  --primary: 48 12% 88%;
-  --primary-foreground: 30 25% 8%;
-  --secondary: 30 12% 18%;
-  --secondary-foreground: 48 12% 88%;
   --muted: 30 12% 18%;
   --muted-foreground: 42 8% 55%;
   --accent: 160 25% 35%;
-  --accent-foreground: 48 12% 88%;
   --border: 30 12% 22%;
-  --input: 30 12% 22%;
-  --ring: 160 25% 35%;
-  --radius: 0.125rem;
 
   --parchment: 30 15% 8%;
   --ink: 48 12% 88%;
@@ -40,30 +29,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   --ultramarine: 219 46% 64%;
   --verdigris: 139 30% 50%;
   --iron-oxide: 18 62% 63%;
-  --sepia: 42 8% 55%;
   --ochre: 35 55% 68%;
 
-  --text-manifesto: var(--iron-oxide);
-
-  --veil-color: transparent;
-  --veil-opacity: 0;
   --ml-opacity: .14; --ml-scale: .69; --ml-blend: screen;   /* the fragment layer's tuning (see Mare Latens below) */
 
-  --step: clamp(1rem, 2.2vw, 1.125rem);
   --space: clamp(12px, 2.2vw, 20px);
   --wrap: min(1100px, 92vw);
-}
-
-/* ===== Global parchment veil ===== */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: var(--veil-color);
-  mix-blend-mode: multiply;
-  opacity: var(--veil-opacity);
-  pointer-events: none;
-  z-index: 9999;
 }
 
 /* Peripheral vignette */
@@ -210,7 +181,7 @@ footer { position: relative; margin-top: 6rem; }
 .note-entry::before { content: ""; position: absolute; left: 0; top: 0; width: 1.5px; height: 55%; background: hsl(var(--verdigris) / 0.7); opacity: 0.7; }
 .note-entry::after { content: ""; position: absolute; left: -3px; top: 0.5rem; width: 14px; height: 1.5px; background: hsl(var(--verdigris) / 0.7); opacity: 0.7; }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .notes-section { padding-inline: 20px; text-align: left; }
   .note-entry { padding-left: 24px; }
   .note-entry::before { height: 50%; }
@@ -225,17 +196,20 @@ footer { position: relative; margin-top: 6rem; }
 .gallery-thumb { flex-shrink: 0; width: 8rem; height: 8rem; overflow: hidden; }
 .gallery-thumb.aspect-9-16 { height: 8rem; width: auto; aspect-ratio: 9/16; }
 .gallery-thumb.aspect-9-16.tall { height: 20rem; }   /* portrait pair: two tall 9:16 side by side */
-@media (max-width: 768px) { .gallery-thumb.aspect-9-16.tall { height: calc((92vw - 80px) * 0.8889); } }   /* both fit one row on a phone: (wrap − paddings − gap) / 2 × 16/9 */
+.gallery-thumb.aspect-video { height: 4.5rem; }   /* film stills keep the film's own ratio at the thumb's width: 16:9 */
+.gallery-thumb.aspect-185 { height: 4.325rem; }   /* 1.85:1 */
+@media (max-width: 767px) { .gallery-thumb.aspect-9-16.tall { height: calc((92vw - 80px) * 0.8889); } }   /* both fit one row on a phone: (wrap − paddings − gap) / 2 × 16/9 */
 .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(30%); opacity: 0.8; transition: all 0.5s ease; cursor: pointer; }
-.gallery-thumb img:hover { opacity: 1; filter: grayscale(0%); }
+.gallery-thumb img:hover, .gallery-thumb img:focus-visible { opacity: 1; filter: grayscale(0%); }
 
 .vertical-gallery { display: flex; flex-direction: column; gap: 1rem; margin: 1.5rem 0; max-width: 24rem; }
 .vertical-gallery img { width: 100%; filter: grayscale(30%); opacity: 0.8; transition: all 0.5s ease; cursor: pointer; }
-.vertical-gallery img:hover { opacity: 1; filter: grayscale(0%); }
+.vertical-gallery img:hover, .vertical-gallery img:focus-visible { opacity: 1; filter: grayscale(0%); }
 .vertical-gallery .aspect-video { aspect-ratio: 16/9; object-fit: cover; }
 .vertical-gallery .aspect-16-7 { aspect-ratio: 16/7; object-fit: cover; }
 .vertical-gallery .aspect-16-6 { aspect-ratio: 16/6; object-fit: cover; }
 .vertical-gallery .aspect-square { aspect-ratio: 1/1; object-fit: cover; }
+.vertical-gallery .aspect-40-1 { aspect-ratio: 40/1; object-fit: cover; }   /* a sliver of the picture: a strip of tape */
 .vertical-gallery figcaption { font-size: 0.875rem; color: hsl(var(--muted-foreground)); font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-style: italic; opacity: 0.7; white-space: pre-line; }
 
 /* ===== Audio block ===== */
@@ -249,6 +223,7 @@ footer { position: relative; margin-top: 6rem; }
 /* ===== Lightbox ===== */
 .lightbox-overlay { display: none; position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.9); animation: fadeIn 0.2s ease; }
 .lightbox-overlay.active { display: flex; }
+.lightbox-trigger:focus-visible { outline: 1px solid hsl(var(--iron-oxide)); outline-offset: -1px; }   /* inside the box: the thumbs clip what lies outside */
 .lightbox-overlay img { max-width: 90vw; max-height: 90vh; object-fit: contain; animation: scaleIn 0.2s ease; }
 .lightbox-close { position: absolute; top: 1.5rem; right: 1.5rem; color: rgba(255,255,255,0.7); background: none; border: none; font-size: 1.75rem; cursor: pointer; transition: color 0.3s ease; line-height: 1; }
 .lightbox-close:hover { color: white; }
@@ -275,7 +250,7 @@ footer { position: relative; margin-top: 6rem; }
 .corpus-gallery article:hover .artwork-thumb img { transform: scale(1.05); }
 
 .catalog-artwork { aspect-ratio: 1/1; background: hsl(var(--muted)); overflow: hidden; max-width: 28rem; }
-@media (max-width: 768px) { .catalog-artwork { max-width: none; width: 100%; } }
+@media (max-width: 767px) { .catalog-artwork { max-width: none; width: 100%; } }
 .catalog-artwork img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; cursor: zoom-in; }
 .catalog-artwork:hover img { transform: scale(1.05); }
 .corpus-date { opacity: 0.4; }
@@ -283,6 +258,8 @@ footer { position: relative; margin-top: 6rem; }
 .corpus-duration { letter-spacing: 0.1em; }
 .corpus-format { letter-spacing: 0.05em; }
 .bandcamp-player { border: 0; width: 350px; height: 42px; }
+iframe[src*="bandcamp"] { background: #000; color-scheme: dark; }
+.bc-wrap { background: #000; overflow: hidden; display: inline-block; border-radius: 2px; }
 
 .view-toggle { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
 .view-toggle button { padding: 0.375rem; background: none; border: none; cursor: pointer; transition: opacity 0.3s ease; opacity: 0.35; }
@@ -302,8 +279,6 @@ footer { position: relative; margin-top: 6rem; }
 .media-square-medium { width: 12rem; height: 12rem; object-fit: cover; }
 
 /* ===== Footer ===== */
-iframe[src*="bandcamp"] { background: #000; color-scheme: dark; }
-.bc-wrap { background: #000; overflow: hidden; display: inline-block; border-radius: 2px; }
 footer > div { margin-left: auto; margin-right: auto; }
 footer .footer-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; padding: 3rem 0; }
 footer h3 { font-size: 1.25rem; }
@@ -382,10 +357,8 @@ footer h3 { font-size: 1.25rem; }
 .audio-filter-btn.active { color: hsl(var(--accent)); opacity: 1; }
 .note-entry.filtered-out { display: none; }
 
-/* Bandcamp embed */
-
 /* ===== Crabs (Shcaa bio) ===== */
-/* Six crabs cut from the plate, every limb intact, in the traces' ink with the
+/* Eight crabs cut from the plate, every limb intact, in the traces' ink with the
    seahorse's dusty finish, dealt eight times, upright, some mirrored. They keep to the room below the bio
    (`.crab-band`) and just surround its last paragraph: a cluster in the band, two
    at the paragraph's middle in the margins, one bridging. Nothing above the
@@ -417,7 +390,7 @@ footer h3 { font-size: 1.25rem; }
 /* Decorative traces from assets/mare-latens/, placed by site.js in the margins
    beside entries. A page opts in with <div id="mare" aria-hidden="true"></div>
    as the first child of .min-screen. Never put content inside #mare. Hidden
-   below 768px, in print, and without JS (site.js creates the layer). */
+   in print and without JS (site.js creates the layer). */
 #mare { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
 .ml-frag { position: absolute; background-size: contain; background-repeat: no-repeat; mix-blend-mode: var(--ml-blend); opacity: 0; transition: opacity 1.6s ease; }
 .ml-frag.surfaced { opacity: calc(var(--ml-opacity) * var(--depth, 1)); }

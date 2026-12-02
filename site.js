@@ -1,6 +1,6 @@
 /**
  * Placidum — site.js
- * Vanilla JS for index.html and corpus.html
+ * Vanilla JS for every page but the almanac
  */
 (function () {
   'use strict';
@@ -38,9 +38,8 @@
     audio.addEventListener('ended', function () {
       updateBtn(audio, false); currentAudio = null;
       if (progressBar) progressBar.style.width = '0';
-      var blocks = Array.from(document.querySelectorAll('.audio-block:not(.filtered-out-audio)'));
-      // Filter to visible blocks
-      blocks = blocks.filter(function(b) { var e = b.closest('.note-entry'); return !e || !e.classList.contains('filtered-out'); });
+      // the next block among the entries now shown
+      var blocks = Array.from(document.querySelectorAll('.audio-block')).filter(function (b) { var e = b.closest('.note-entry'); return !e || !e.classList.contains('filtered-out'); });
       var idx = blocks.indexOf(block);
       if (idx >= 0 && idx < blocks.length - 1) {
         var next = blocks[idx + 1], na = next.querySelector('audio');
@@ -59,21 +58,38 @@
   }
 
   // ===== 2. IMAGE LIGHTBOX =====
+  // A grid thumb is a small file; data-full names the picture itself. Every
+  // trigger can be reached and opened from the keyboard; focus goes to the
+  // close button and returns to the picture it came from.
   var overlay = document.getElementById('lightbox-overlay');
   var lbImg = document.getElementById('lightbox-img');
   if (overlay && lbImg) {
+    var lbClose = overlay.querySelector('.lightbox-close'), lbFrom = null;
+    function lbOpen(img) {
+      lbFrom = img;
+      lbImg.src = img.getAttribute('data-full') || img.src;
+      lbImg.alt = img.alt || '';
+      overlay.classList.add('active');
+      lbClose.focus();
+    }
+    function lbShut() {
+      overlay.classList.remove('active'); lbImg.removeAttribute('src');
+      if (lbFrom) { lbFrom.focus({ preventScroll: true }); lbFrom = null; }
+    }
     document.querySelectorAll('.lightbox-trigger').forEach(function (img) {
-      img.addEventListener('click', function () {
-        lbImg.src = img.getAttribute('data-full') || img.src;
-        lbImg.alt = img.alt || '';
-        overlay.classList.add('active');
+      img.tabIndex = 0; img.setAttribute('role', 'button');
+      img.addEventListener('click', function () { lbOpen(img); });
+      img.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lbOpen(img); }
       });
     });
     overlay.addEventListener('click', function (e) {
-      if (e.target === overlay || e.target.classList.contains('lightbox-close')) { overlay.classList.remove('active'); lbImg.src = ''; }
+      if (e.target === overlay || e.target === lbClose) lbShut();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && overlay.classList.contains('active')) { overlay.classList.remove('active'); lbImg.src = ''; }
+      if (!overlay.classList.contains('active')) return;
+      if (e.key === 'Escape') lbShut();
+      else if (e.key === 'Tab') { e.preventDefault(); lbClose.focus(); }   // the page behind is out of reach while a picture is open
     });
   }
 
@@ -96,7 +112,7 @@
     document.querySelectorAll('img[loading="lazy"]').forEach(function (img) { prefetchIO.observe(img); });
   }
 
-    // Downloads are counted as events by the same counter that counts the pages
+  // Downloads are counted as events by the same counter that counts the pages
   // (window.goatcounter is there only when count.js has loaded; nothing else changes).
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.audio-download');
@@ -105,7 +121,7 @@
     goatcounter.count({ path: 'download/' + file, title: 'download: ' + file, event: true });
   });
 
-// ===== 3. YEAR INDICATOR =====
+  // ===== 3. YEAR INDICATOR =====
   var yi = document.getElementById('year-indicator');
   var yBtn = document.getElementById('year-indicator-btn');
   var yDrop = document.getElementById('year-dropdown');
@@ -182,57 +198,17 @@
   }
 
   // ===== 6. BANDCAMP EMBED AUTO-RESIZE =====
-  // Bandcamp embeds post their content height via postMessage.
-  // Listen for these messages and resize iframes to eliminate white space.
+  // Bandcamp embeds post their content height; each iframe is fitted to its own.
   var bcFrames = document.querySelectorAll('iframe[src*="bandcamp"]');
   if (bcFrames.length) {
-    // Set black background on all BC iframes immediately
-    bcFrames.forEach(function (f) { f.style.background = '#000'; });
-
-    // Listen for postMessage from Bandcamp embeds
     window.addEventListener('message', function (e) {
       if (!e.data || typeof e.data !== 'string') return;
       try {
         var msg = JSON.parse(e.data);
-        // Bandcamp sends messages with height info
         if (msg.height && msg.height > 0) {
-          bcFrames.forEach(function (f) {
-            // Match the iframe to the message source
-            if (f.contentWindow === e.source) {
-              f.style.height = msg.height + 'px';
-            }
-          });
+          bcFrames.forEach(function (f) { if (f.contentWindow === e.source) f.style.height = msg.height + 'px'; });
         }
-      } catch (ex) {
-        // Not JSON or not from Bandcamp — ignore
-      }
-    });
-
-    // Fallback: after load, if iframe is taller than content, 
-    // progressively shrink to find the right fit
-    bcFrames.forEach(function (f) {
-      f.addEventListener('load', function () {
-        // Give Bandcamp JS time to render and send postMessage
-        // If no message received after 3s, try a reasonable default
-        var resized = false;
-        var origH = parseInt(f.style.height);
-        
-        var checkResize = setTimeout(function () {
-          if (!resized && origH > 200) {
-            // No postMessage received — keep original height
-            // The .bc-wrap overflow:hidden handles the rest
-          }
-        }, 3000);
-
-        // Mark as resized if we get a postMessage
-        window.addEventListener('message', function handler(ev) {
-          if (ev.source === f.contentWindow) {
-            resized = true;
-            clearTimeout(checkResize);
-            window.removeEventListener('message', handler);
-          }
-        });
-      });
+      } catch (ex) {}   // not JSON, not from Bandcamp
     });
   }
 
@@ -385,26 +361,28 @@
     }
 
     // Geometry only — assignment never changes, so a relayout never reshuffles.
+    // Every box is read first, then every fragment written: a write between two
+    // reads makes the browser lay the whole page out again, once per fragment.
     function mlLayout() {
       if (!mlFrags.length) return;
       var m = mare.getBoundingClientRect(), W = mare.clientWidth, docH = Math.max(1, mare.clientHeight);
       var wrap = Math.min(1100, W * 0.92), wl = (W - wrap) / 2, wr = wl + wrap, mobile = mlMobile();
       var scale = parseFloat(getComputedStyle(mare).getPropertyValue('--ml-scale')) || 0.46;   // inherited from :root, a sphere may set its own
-      mlFrags.forEach(function (f) {
-        var a = f.anchor, x, y, w, h;
-        if (a.el && a.el.classList.contains('filtered-out')) { f.el.style.display = 'none'; return; }
+      var boxes = mlFrags.map(function (f) {
+        var a = f.anchor, x, y, w, h, pos = '';
+        if (a.el && a.el.classList.contains('filtered-out')) return null;
         if (mobile && f.k === 0) {
           // the empty right part of the date row (or heading row); the larger
           // ones dip beside the title line — touching the objects a little is fine
           var ref = a.el ? (a.el.querySelector('.date-block, .font-mono') || a.el) : null;   // .font-mono: older entries
           var t = ref ? mlText(ref) : null;
           var free = t ? (W - 16) - t.right : 0;
-          if (!t || free < 72) { f.el.style.display = 'none'; return; }
+          if (!t || free < 72) return null;
           var big = f.s > 1.05, grandR = f.u < 0.2;    // some larger, a few reaching down past the title
           w = Math.min(free - (grandR ? 2 : 10), grandR ? 300 : (big ? 250 : 220));
           h = Math.min((t.bottom - t.top) + (grandR ? 110 : (big ? 56 : 20)), grandR ? 180 : (big ? 130 : 80));
           x = W - 16 - w; y = t.top - m.top - 8;
-          f.el.style.backgroundPosition = 'right center';
+          pos = 'right center';
         } else if (mobile) {
           // a bigger trace hanging off the LEFT edge: beside an image block when
           // the entry has one, otherwise straddling the gap below the entry
@@ -416,7 +394,7 @@
           x = -w * (grand ? 0.5 : 0.55);
           if (img) { var ir = img.getBoundingClientRect(); y = ir.top - m.top + f.v * Math.max(0, ir.height - h); }
           else { y = er.bottom - m.top - h * 0.5 + f.v * 24; }
-          f.el.style.backgroundPosition = 'left center';
+          pos = 'left center';
         } else {
           var top, height;
           if (a.el) { var r = a.el.getBoundingClientRect(); top = r.top - m.top; height = Math.max(r.height, 200); }
@@ -430,12 +408,16 @@
           x = f.side === 'left'
             ? -w * 0.35 + f.v * ((wl + 200 - w) + w * 0.35)
             : (wr - 12) + f.v * Math.max(0, (W - w * 0.65) - (wr - 12));
-          f.el.style.backgroundPosition = '';
         }
-        f.el.style.display = '';
-        f.el.style.left = x + 'px'; f.el.style.top = y + 'px';
-        f.el.style.width = w + 'px'; f.el.style.height = h + 'px';
-        f.el.style.setProperty('--depth', (0.9 + 0.25 * (y / docH)).toFixed(2));   // deepens gently as you descend
+        return { x: x, y: y, w: w, h: h, pos: pos };
+      });
+      mlFrags.forEach(function (f, i) {
+        var b = boxes[i], st = f.el.style;
+        if (!b) { st.display = 'none'; return; }
+        st.backgroundPosition = b.pos; st.display = '';
+        st.left = b.x + 'px'; st.top = b.y + 'px';
+        st.width = b.w + 'px'; st.height = b.h + 'px';
+        st.setProperty('--depth', (0.9 + 0.25 * (b.y / docH)).toFixed(2));   // deepens gently as you descend
       });
     }
 
@@ -465,12 +447,17 @@
       }).catch(function () {});
     }
 
-    window.addEventListener('resize', function () { clearTimeout(mlT); mlT = setTimeout(mlInit, 250); });
-    if (fBtn) fBtn.addEventListener('click', function () { setTimeout(mlLayout, 0); });
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(function () { clearTimeout(mlT); mlT = setTimeout(mlLayout, 250); }).observe(mare.parentNode);
-    }
-    mlInit();
+    // The deal waits for the type. It measures the entries, and a page still in
+    // its fallback letters stands a few pixels off: enough to deal another hand,
+    // so the sea would depend on which arrived first, the fonts or the list.
+    (document.fonts && document.fonts.ready || Promise.resolve()).then(function () {
+      window.addEventListener('resize', function () { clearTimeout(mlT); mlT = setTimeout(mlInit, 250); });
+      if (fBtn) fBtn.addEventListener('click', function () { setTimeout(mlLayout, 0); });
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(function () { clearTimeout(mlT); mlT = setTimeout(mlLayout, 250); }).observe(mare.parentNode);
+      }
+      mlInit();
+    });
   }
 
   // ===== 8. THE HEADER MOON =====
