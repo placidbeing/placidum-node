@@ -197,13 +197,9 @@ footer { position: relative; margin-top: 6rem; }
 .seahorse-right { position: absolute; bottom: 0; right: 0; width: clamp(75px, 10vw, 150px); opacity: 0.55; pointer-events: none; transform: scaleX(-1); }
 
 /* Logo */
-.logo-link { display: inline-flex; align-items: stretch; gap: 0; position: relative; }
-.logo-link:hover { color: inherit; }
-.logo-img { height: calc(var(--logo-size) * 1.106); width: auto; margin-right: 2px; }  /* traced symbol, lichen at 206 — tone is baked into the asset; always 1.106 × the wordmark, so the tip of its right branch meets the top of the P at every width (45 / 65 / 73 px at the three breakpoints, and in between) */
-.logo-text-wrap { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; padding-bottom: 0; }
-/* the sea under the name: a Mare Latens trace (ml-015) tapered wide to narrow, in the symbol's lichen hue at the old grey's depth, under symbol and name alike; absolute, so the header keeps its height */
-.logo-sea { position: absolute; top: 100%; left: -4%; width: 108%; aspect-ratio: 1200 / 88; margin-top: 1px; background: rgb(160, 153, 143); -webkit-mask: url(assets/logo-sea.png) left top / 100% 100% no-repeat; mask: url(assets/logo-sea.png) left top / 100% 100% no-repeat; pointer-events: none; }
-.logo-wordmark-img { height: var(--logo-size); width: auto; margin-top: auto; }
+/* the sign beside the name, mirrored in still water: one image (the sign in ambre, the name in its classic grey, their reflection). The link keeps the old box, so the name's baseline and the header's height stay; the image is 6.9527 × 2.1527 times the name's height, the waterline 1.1507 from its top, the reflection hanging below the header as the sea did */
+.logo-link { display: inline-block; position: relative; width: calc(var(--logo-size) * 6.9527); height: calc(var(--logo-size) * 1.106); }
+.logo-reflected-img { position: absolute; left: 0; top: calc(var(--logo-size) * -0.0447); height: calc(var(--logo-size) * 2.1527); width: auto; max-width: none; pointer-events: none; }
 
 /* ===== Notes section ===== */
 .notes-section { font-family: 'Crimson Text', 'Georgia', serif; }

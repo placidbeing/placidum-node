@@ -16,14 +16,16 @@ Margins: traces cut from the same negatives (the sea, palms,
   re-dealt once a day by the date at the station
 Moon: Tobias Mayer, Tabula Selenographica, 1748,
   turned as the sky turns it, reckoned at 21 h 30, Europe/Rome
-Mark: a rubbing of the drawn symbol
+Mark: redrawn from Henri de Blainville, Manuel d'actinologie,
+  1834, pl. LXXVI, fig. 1.a
 Vestigia Sonora: Ernst Chladni, Entdeckungen über die Theorie
   des Klanges, 1787, Tab. III, fig. 27
 
 /* THANKS */
 
-Tobias Mayer, Ernst Chladni, Giovanni Battista Riccioli,
-Johannes Hevelius, for the plates and the names
+Tobias Mayer, Ernst Chladni, Henri de Blainville,
+Giovanni Battista Riccioli, Johannes Hevelius,
+for the plates and the names
 
 /* SITE */
 
