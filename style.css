@@ -32,6 +32,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   --ochre: 35 55% 68%;
 
   --ml-opacity: .14; --ml-scale: .69; --ml-blend: screen;   /* the fragment layer's tuning (see Mare Latens below) */
+  --water-waver: 9; --water-calm: 1500; --water-soften: 1.1; --water-cool: .6; --water-luna: 3;   /* the water's tuning: how far a trace's edges waver just under the surface (px) and the depth where a third of that is left (px); how much a trace softens at the seabed (px) and how far it cools (0–1); the waver of the moon's image (px) */
+  --moon: clamp(83px, 11.9vw, 150px); --moon-top: 10px; --moon-right: 12px;   /* the header moon: no wider than 150px, so that its foot clears the waterline on wide screens */
 
   --space: clamp(12px, 2.2vw, 20px);
   --wrap: min(1100px, 92vw);
@@ -144,7 +146,7 @@ a:hover { color: hsl(var(--iron-oxide)); }
   :root { --logo-size:clamp(41px,8.9vw,59px); --menu-size:clamp(14px,2.8vw,16px); --gutter:20px; --menu-gap:18px; }
   .site-header { padding: 14px var(--gutter) 0; display: flex; flex-direction: column; align-items: flex-start; gap: 32px; }
   .topline { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-  .main-menu { display: flex; flex-wrap: wrap; gap: var(--menu-gap); font-size: var(--menu-size); }
+  .main-menu { display: flex; flex-wrap: wrap; gap: var(--menu-gap); font-size: var(--menu-size); position: relative; z-index: 2; }   /* above the moon's box: a touch on a word is the word's */
 }
 
 /* Nav link styles */
@@ -153,14 +155,23 @@ a:hover { color: hsl(var(--iron-oxide)); }
 .main-menu a.active { color: hsl(var(--iron-oxide)); font-style: italic; }
 .main-menu a.nav-shcaa { color: hsl(35, 80%, 50%); }
 .main-menu a.nav-shcaa:hover, .main-menu a.nav-shcaa.active { color: hsl(var(--verdigris)); font-style: italic; }
+/* the menu to the thumb: each word answers 10px above and below itself and half the gap on each side, and nothing moves */
+.main-menu a::before { content: ''; position: absolute; inset: -10px calc(var(--menu-gap) / -2); }
 
 /* Crescent moon — top-right of site header */
 .site-header { position: relative; }
-.crescent-link { position: absolute; top: 10px; right: 12px; width: clamp(83px, 11.9vw, 166px); display: block; opacity: 0.55; z-index: 1; }
+.crescent-link { position: absolute; top: var(--moon-top); right: var(--moon-right); width: var(--moon); display: block; opacity: 0.55; z-index: 1; border-radius: 50%; }   /* it answers on its disc, not on the corners of its box */
 .crescent-link:hover { opacity: 0.85; }
 .crescent-moon { display: block; width: 100%; height: auto; opacity: 0; transition: opacity 0.8s ease; }
 .crescent-moon.risen { opacity: 1; }
-@media (max-width: 767px) { .crescent-link { top: 6px; right: 6px; width: 60px; } }
+/* on the narrowest phones the moon gives way to the menu: 322px is where "shcaa" ends, the moon's margin and a breath (at 360 the moon lay over the word) */
+@media (max-width: 767px) { :root { --moon: clamp(40px, calc(100vw - 322px), 60px); --moon-top: 6px; --moon-right: 6px; } }
+/* the moon in the logo's water: the sky over the moon's column, turned over at the waterline (site.js sets the foot of the box on it and how far the water reaches); the image fades from the surface to the content's line */
+.moon-water { position: absolute; top: 0; right: var(--moon-right); width: var(--moon); transform-origin: bottom; transform: scaleY(-1); z-index: -1; pointer-events: none; filter: url(#water-luna); -webkit-mask-image: linear-gradient(to top, #000, transparent var(--water-reach)); mask-image: linear-gradient(to top, #000, transparent var(--water-reach)); }
+.moon-water .crescent-moon { margin-top: var(--moon-top); }
+.moon-water .crescent-moon.risen { opacity: .5; }
+/* the trail: the moon's glints on the water, drawn as water is seen: a point at the horizon (the logo's waterline, a fifth of the width), opening towards the reader down to the content's line. It follows the moon (site.js reckons it each hour): it lies under the middle of the lit part, on its reflection (--lit-x), there it is as wide as the light spreads (--lit-w), and as bright as the moon is to the eye (--lit; .45 at full moon). Flat, no tilt in space: Safari draws a tilted box inside a filtered one as a slanted one. The alpha rises towards the reader (.45 to 1): the filter reads it as distance and sets the glints close and fine far away, apart and larger near, and it keeps the trail from dying half-way under the fade of .moon-water. The mask is the wedge, its two sides soft */
+.moon-trail { position: absolute; bottom: 0; left: calc(50% + var(--moon) * (var(--lit-x, 0) - var(--lit-w, 0) / 2)); width: calc(var(--moon) * var(--lit-w, 0)); height: var(--water-reach); background: linear-gradient(to top, hsl(var(--ochre) / .45), hsl(var(--ochre))); opacity: calc(.45 * var(--lit, 0)); filter: url(#water-trail); -webkit-mask: linear-gradient(#000, #000) 50% 0 / 22% 100% no-repeat, linear-gradient(to top right, transparent 42%, #000 58%) 0 0 / 40% 100% no-repeat, linear-gradient(to top left, transparent 42%, #000 58%) 100% 0 / 40% 100% no-repeat; mask: linear-gradient(#000, #000) 50% 0 / 22% 100% no-repeat, linear-gradient(to top right, transparent 42%, #000 58%) 0 0 / 40% 100% no-repeat, linear-gradient(to top left, transparent 42%, #000 58%) 100% 0 / 40% 100% no-repeat; }
 
 /* Seahorses — bottom corners of footer */
 footer { position: relative; margin-top: 6rem; }
@@ -279,11 +290,16 @@ iframe[src*="bandcamp"] { background: #000; color-scheme: dark; }
 .media-square-medium { width: 12rem; height: 12rem; object-fit: cover; }
 
 /* ===== Footer ===== */
-footer > div { margin-left: auto; margin-right: auto; }
+footer > div, footer > nav { margin-left: auto; margin-right: auto; }
 footer .footer-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; padding: 3rem 0; }
 footer h3 { font-size: 1.25rem; }
+/* the way back, above Finis: a line that leads up to the surface of the page (a folio word, as Details and Finis are), and under it the five words. To the thumb the upper line answers a little above itself, the lower one a little below, so they never answer for each other */
+footer > nav { margin-bottom: 1.5rem; }
+footer > nav a { color: inherit; }
+footer a.folio-number::before { content: ''; position: absolute; inset: -12px -6px -3px; }
+footer > nav a::before { content: ''; position: absolute; inset: -3px -4px -12px; }
 @media (min-width: 768px) {
-  footer > div { max-width: min(900px, calc(100% - 300px)); }
+  footer > div, footer > nav { max-width: min(900px, calc(100% - 300px)); }
   footer .footer-grid { grid-template-columns: 1fr 1fr 1fr; }
 }
 @media (max-width: 767px) {
@@ -364,6 +380,7 @@ footer h3 { font-size: 1.25rem; }
    at the paragraph's middle in the margins, one bridging. Nothing above the
    title. `.crab-field` is the bio <section>. */
 .crab-field { position: relative; }
+.crab-field > h1 { margin-top: 0; }   /* the title on the same line as every other page's (the crabs before it gave it the list's 1.5rem) */
 .crab { position: absolute; pointer-events: none; height: auto; opacity: .6; margin: 0; }
 .crab-band { height: 200px; margin-top: 0; }
 .crab-1 { bottom: 26px;  left: 5%;     width: 146px; transform: rotate(-4deg); }
@@ -400,5 +417,5 @@ footer h3 { font-size: 1.25rem; }
 #mare.mare-arenae { --ml-opacity: .2; --ml-scale: .85; }   /* Premises: the sand of the desert */
 /* Phones: site.js places one wide trace in the empty row beside each date block / short heading */
 @media (prefers-reduced-motion: reduce) { .ml-frag { transition: none; } }
-@media print { #mare { display: none; } }
+@media print { #mare, .moon-water { display: none; } }
 

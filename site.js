@@ -229,6 +229,68 @@
     var mlDesktopMQ = window.matchMedia('(min-width: 768px)');
     var mlManifest = null, mlFrags = [], mlMode = null, mlT = null;
 
+    // The water. Its surface runs from the line the header logo is mirrored in
+    // down to where the page's content begins, the same height on every page,
+    // and holds only reflections; the traces lie under it, down to the seahorses.
+    // Two things reach a trace. The surface's ripple: its edges waver most just
+    // under the surface, and that calms with depth (--water-waver px, a third of
+    // it left --water-calm px down). And the depth itself: it softens and cools,
+    // most at the seabed (--water-soften px, --water-cool 0–1). Each mix in use
+    // is an SVG filter, written when first needed; two more are the moon's: the
+    // thin waver of its image, and the glints its trail breaks into.
+    var mlTitle = document.querySelector('main h1'), mlSvg = null, mlWaters = {}, mlTune = null;
+    function mlWaterInit() {
+      var cs = getComputedStyle(mare), v = function (n) { return parseFloat(cs.getPropertyValue(n)) || 0; };
+      mlTune = { waver: v('--water-waver'), calm: v('--water-calm') || 1, soften: v('--water-soften'), cool: v('--water-cool') };
+      mlSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      mlSvg.setAttribute('width', 0); mlSvg.setAttribute('height', 0); mlSvg.setAttribute('aria-hidden', 'true');
+      mlSvg.style.position = 'absolute';
+      mlSvg.innerHTML = '<filter id="water-luna" x="-6%" y="0" width="112%" height="100%" color-interpolation-filters="sRGB">' +
+        '<feTurbulence type="fractalNoise" baseFrequency=".003 .07" numOctaves="1" seed="1748"/>' +
+        '<feColorMatrix values="1 0 0 0 0  0 0 0 0 .5  0 0 0 0 0  0 0 0 1 0" result="n"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="' + v('--water-luna').toFixed(2) + '" xChannelSelector="R" yChannelSelector="G"/>' +
+        '</filter>' +
+        // the moon's trail: glints, each a wavelet turned to the moon. The trail's own alpha says how far the water is (.45 at the horizon, 1 at the reader): two grains of noise are mixed by it, fine far away, coarse near, and the light is cut where the noise falls short of it, so the glints stand close far away and apart near
+        '<filter id="water-trail" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+        '<feTurbulence type="fractalNoise" baseFrequency=".12 .6" numOctaves="1" seed="1748"/>' +
+        '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="far"/>' +
+        '<feTurbulence type="fractalNoise" baseFrequency=".035 .4" numOctaves="1" seed="1748"/>' +
+        '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="near"/>' +
+        '<feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.818 -.818" result="t"/>' +
+        '<feComposite in="near" in2="t" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="a"/>' +
+        '<feComposite in="far" in2="t" operator="arithmetic" k1="-1" k2="1" k3="0" k4="0" result="b"/>' +
+        '<feComposite in="a" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="n"/>' +
+        '<feComposite in="SourceGraphic" in2="n" operator="arithmetic" k1="0" k2="-.364" k3="2" k4="-.836"/>' +
+        '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 5 0" result="m"/>' +
+        '<feComposite in="SourceGraphic" in2="m" operator="in"/>' +
+        '<feGaussianBlur stdDeviation=".2"/>' +
+        '</filter>';
+      document.body.appendChild(mlSvg);
+    }
+    function mlWater(ripple, deep) {      // ripple 0–3: how much of the surface's waver reaches the trace; deep 0–5: how far down it lies
+      if (!ripple && !deep) return '';
+      var id = 'water-' + ripple + deep;
+      if (!mlWaters[id]) {
+        var t = deep / 5, c = mlTune.cool * t;
+        mlSvg.insertAdjacentHTML('beforeend', '<filter id="' + id + '" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">' +
+          (ripple ? '<feTurbulence type="fractalNoise" baseFrequency=".009 .017" numOctaves="1" seed="1789" result="n"/>' +
+                    '<feDisplacementMap in="SourceGraphic" in2="n" scale="' + (mlTune.waver * ripple / 3).toFixed(2) + '" xChannelSelector="R" yChannelSelector="G"/>' : '') +
+          (deep ? '<feGaussianBlur stdDeviation="' + (mlTune.soften * t).toFixed(2) + '"/>' +
+                  '<feColorMatrix values="' + (1 - .45 * c).toFixed(3) + ' 0 0 0 0  0 ' + (1 - .12 * c).toFixed(3) + ' 0 0 0  0 0 ' + (1 + .2 * c).toFixed(3) + ' 0 0  0 0 0 1 0"/>' : '') +
+          '</filter>');
+        mlWaters[id] = 1;
+      }
+      return 'url(#' + id + ')';
+    }
+    // The water's edge, from the top of the layer: the traces begin under the
+    // title that stands on the content's first line (on 404, whose title stands
+    // lower, under that line itself).
+    function mlEdge() {
+      var main = document.querySelector('main'), line = main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop);
+      var r = mlTitle && mlTitle.getBoundingClientRect();
+      return (r && r.top - line < 1 ? r.bottom : line) - mare.getBoundingClientRect().top;
+    }
+
     function mlRng(seed) {
       return function () {
         seed = seed + 0x6D2B79F5 | 0;
@@ -272,14 +334,13 @@
           seen[key] = (seen[key] || 0) + 1;
           return { el: el, key: key + '#' + seen[key] };
         });
-        // Desktop: a band beside the intro, rising a little above the title, down
-        // to the first entry. Appended LAST so existing entries keep their cards.
+        // Desktop: a band beside the intro, from under the title down to the
+        // first entry. Appended LAST so existing entries keep their cards.
         if (!mlMobile()) {
-          var title = document.querySelector('main h1'), first = entries[entries.length - 1];
-          if (title && first) {
-            var mr = mare.getBoundingClientRect();
-            var bt = title.getBoundingClientRect().top - mr.top - 140;
-            var bh = first.getBoundingClientRect().top - mr.top - bt;
+          var first = entries[entries.length - 1];
+          if (first) {
+            var bt = mlEdge();
+            var bh = first.getBoundingClientRect().top - mare.getBoundingClientRect().top - bt;
             if (bh > 200) list.push({ top: bt, height: bh, key: 'intro', intro: true });
           }
         }
@@ -294,14 +355,14 @@
           out.push({ el: el, key: 'chron' + i + (d ? d.textContent.trim() : '') });
         });
         Array.prototype.forEach.call(main.querySelectorAll('h1, h2'), function (h, i) {
+          if (h === mlTitle) return;   // the first title is the water's edge: nothing beside it
           var t = mlText(h);
           if (t && t.lines === 1) out.push({ el: h, key: 'h' + i + h.textContent.trim().slice(0, 24) });
         });
         return out;
       }
-      var h1 = main.querySelector('h1'), m = mare.getBoundingClientRect();
-      // start a little above the title, as on Notes, so the top is not left empty
-      var top = (h1 ? h1.getBoundingClientRect().top - 140 : main.getBoundingClientRect().top) - m.top;
+      var m = mare.getBoundingClientRect();
+      var top = mlEdge();   // start under the title, as on Notes
       var bottom = main.getBoundingClientRect().bottom - m.top, slots = [];
       for (var y = top, i = 0; y < bottom - 120; y += 480, i++) {
         slots.push({ top: y, height: Math.min(420, bottom - y), key: 'slot' + i });
@@ -368,6 +429,7 @@
       var m = mare.getBoundingClientRect(), W = mare.clientWidth, docH = Math.max(1, mare.clientHeight);
       var wrap = Math.min(1100, W * 0.92), wl = (W - wrap) / 2, wr = wl + wrap, mobile = mlMobile();
       var scale = parseFloat(getComputedStyle(mare).getPropertyValue('--ml-scale')) || 0.46;   // inherited from :root, a sphere may set its own
+      var edge = mlEdge();
       var boxes = mlFrags.map(function (f) {
         var a = f.anchor, x, y, w, h, pos = '';
         if (a.el && a.el.classList.contains('filtered-out')) return null;
@@ -418,6 +480,11 @@
         st.left = b.x + 'px'; st.top = b.y + 'px';
         st.width = b.w + 'px'; st.height = b.h + 'px';
         st.setProperty('--depth', (0.9 + 0.25 * (b.y / docH)).toFixed(2));   // deepens gently as you descend
+        // the trace's middle under the edge: the ripple fades with the pixels,
+        // the depth grows with the share of the column (the root makes the
+        // first screens count, the years after deepen slowly)
+        var under = Math.max(0, b.y + b.h / 2 - edge);
+        st.filter = mlWater(Math.round(3 * Math.exp(-under / mlTune.calm)), Math.round(5 * Math.sqrt(under / (docH - edge))));
       });
     }
 
@@ -451,6 +518,7 @@
     // its fallback letters stands a few pixels off: enough to deal another hand,
     // so the sea would depend on which arrived first, the fonts or the list.
     (document.fonts && document.fonts.ready || Promise.resolve()).then(function () {
+      mlWaterInit();
       window.addEventListener('resize', function () { clearTimeout(mlT); mlT = setTimeout(mlInit, 250); });
       if (fBtn) fBtn.addEventListener('click', function () { setTimeout(mlLayout, 0); });
       if ('ResizeObserver' in window) {
@@ -463,18 +531,47 @@
   // ===== 8. THE HEADER MOON =====
   // Tonight's seal takes the crescent's place, top right, sized to the disc the
   // old crescent belonged to, and turned as the sky turns it (see moon.js).
+  // The header carries it twice: the moon, and .moon-water, its image in the
+  // logo's water. That box is the sky above the moon's column turned over at the
+  // waterline, so the image hangs as far under the surface as the moon stands
+  // over it; it reaches down to where the page's content begins. The trail is
+  // the moon's glints on that water, a point at the horizon opening towards the
+  // reader: it lies under the moon's lit part, as wide and as bright as that part is.
   (function () {
-    var img = document.querySelector('.crescent-moon');
-    if (!img || !window.Luna) return;
+    var moons = document.querySelectorAll('.crescent-moon');
+    if (!moons.length || !window.Luna) return;
+    var water = document.querySelector('.moon-water'), logo = document.querySelector('.logo-link'), main = document.querySelector('main');
     function rise() {
       var r = Luna.reckon(), n = r.night < 10 ? '0' + r.night : '' + r.night;
-      img.style.transform = 'rotate(' + r.rot.toFixed(1) + 'deg)';
-      if (img.getAttribute('data-night') !== n) {
-        img.setAttribute('data-night', n);
-        img.onload = function () { img.classList.add('risen'); };
-        img.src = 'assets/moon/moon-' + n + '.webp';
+      Array.prototype.forEach.call(moons, function (img) {
+        img.style.transform = 'rotate(' + r.rot.toFixed(1) + 'deg)';
+        if (img.getAttribute('data-night') !== n) {
+          img.setAttribute('data-night', n);
+          img.onload = function () { img.classList.add('risen'); };
+          img.src = 'assets/moon/moon-' + n + '.webp';
+        }
+      });
+      if (water) {
+        // the trail follows the moon's light: how bright it is to the eye (the square root of the lit share: a crescent is
+        // dim, not gone), where the middle of the lit part lies across the disc once the sky has turned it, and how wide it
+        // spreads there, in moon widths (the lit part is a half disc less, or more, a half ellipse: its centre of area and
+        // its second moments, along the line to the bright limb and across it)
+        var c = 1 - 2 * r.lit, m = 2 / (3 * Math.PI) * (1 + c), a = r.rot * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+        water.style.setProperty('--lit', Math.sqrt(r.lit).toFixed(2));
+        water.style.setProperty('--lit-x', ((r.night < 15 ? 1 : -1) * m * cos).toFixed(3));
+        water.style.setProperty('--lit-w', Math.sqrt(12 * (((1 + c + c * c) / 16 - m * m) * cos * cos + sin * sin / 16)).toFixed(3));
       }
     }
+    function surface() {
+      var line = logo.getBoundingClientRect().bottom;
+      var foot = water.parentNode.getBoundingClientRect().bottom - line, reach = main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop) - line;
+      water.style.bottom = foot.toFixed(1) + 'px';
+      water.style.setProperty('--water-reach', Math.max(0, reach).toFixed(1) + 'px');
+    }
     rise(); setInterval(rise, 60 * 60 * 1000);
+    if (water && logo && main) {
+      surface(); window.addEventListener('resize', surface);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(surface);
+    }
   })();
 })();
