@@ -236,8 +236,8 @@
     // under the surface, and that calms with depth (--water-waver px, a third of
     // it left --water-calm px down). And the depth itself: it softens and cools,
     // most at the seabed (--water-soften px, --water-cool 0–1). Each mix in use
-    // is an SVG filter, written when first needed; two more are the moon's: the
-    // thin waver of its image, and the glints its trail breaks into.
+    // is an SVG filter, written when first needed; one more is the moon's: the
+    // thin waver of its image.
     var mlTitle = document.querySelector('main h1'), mlSvg = null, mlWaters = {}, mlTune = null;
     function mlWaterInit() {
       var cs = getComputedStyle(mare), v = function (n) { return parseFloat(cs.getPropertyValue(n)) || 0; };
@@ -249,21 +249,6 @@
         '<feTurbulence type="fractalNoise" baseFrequency=".003 .07" numOctaves="1" seed="1748"/>' +
         '<feColorMatrix values="1 0 0 0 0  0 0 0 0 .5  0 0 0 0 0  0 0 0 1 0" result="n"/>' +
         '<feDisplacementMap in="SourceGraphic" in2="n" scale="' + v('--water-luna').toFixed(2) + '" xChannelSelector="R" yChannelSelector="G"/>' +
-        '</filter>' +
-        // the moon's trail: glints, each a wavelet turned to the moon. The trail's own alpha says how far the water is (.45 at the horizon, 1 at the reader): two grains of noise are mixed by it, fine far away, coarse near, and the light is cut where the noise falls short of it, so the glints stand close far away and apart near
-        '<filter id="water-trail" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
-        '<feTurbulence type="fractalNoise" baseFrequency=".12 .6" numOctaves="1" seed="1748"/>' +
-        '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="far"/>' +
-        '<feTurbulence type="fractalNoise" baseFrequency=".035 .4" numOctaves="1" seed="1748"/>' +
-        '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="near"/>' +
-        '<feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.818 -.818" result="t"/>' +
-        '<feComposite in="near" in2="t" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="a"/>' +
-        '<feComposite in="far" in2="t" operator="arithmetic" k1="-1" k2="1" k3="0" k4="0" result="b"/>' +
-        '<feComposite in="a" in2="b" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="n"/>' +
-        '<feComposite in="SourceGraphic" in2="n" operator="arithmetic" k1="0" k2="-.364" k3="2" k4="-.836"/>' +
-        '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 5 0" result="m"/>' +
-        '<feComposite in="SourceGraphic" in2="m" operator="in"/>' +
-        '<feGaussianBlur stdDeviation=".2"/>' +
         '</filter>';
       document.body.appendChild(mlSvg);
     }
@@ -534,9 +519,7 @@
   // The header carries it twice: the moon, and .moon-water, its image in the
   // logo's water. That box is the sky above the moon's column turned over at the
   // waterline, so the image hangs as far under the surface as the moon stands
-  // over it; it reaches down to where the page's content begins. The trail is
-  // the moon's glints on that water, a point at the horizon opening towards the
-  // reader: it lies under the moon's lit part, as wide and as bright as that part is.
+  // over it; it reaches down to where the page's content begins.
   (function () {
     var moons = document.querySelectorAll('.crescent-moon');
     if (!moons.length || !window.Luna) return;
@@ -551,16 +534,6 @@
           img.src = 'assets/moon/moon-' + n + '.webp';
         }
       });
-      if (water) {
-        // the trail follows the moon's light: how bright it is to the eye (the square root of the lit share: a crescent is
-        // dim, not gone), where the middle of the lit part lies across the disc once the sky has turned it, and how wide it
-        // spreads there, in moon widths (the lit part is a half disc less, or more, a half ellipse: its centre of area and
-        // its second moments, along the line to the bright limb and across it)
-        var c = 1 - 2 * r.lit, m = 2 / (3 * Math.PI) * (1 + c), a = r.rot * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
-        water.style.setProperty('--lit', Math.sqrt(r.lit).toFixed(2));
-        water.style.setProperty('--lit-x', ((r.night < 15 ? 1 : -1) * m * cos).toFixed(3));
-        water.style.setProperty('--lit-w', Math.sqrt(12 * (((1 + c + c * c) / 16 - m * m) * cos * cos + sin * sin / 16)).toFixed(3));
-      }
     }
     function surface() {
       var line = logo.getBoundingClientRect().bottom;
