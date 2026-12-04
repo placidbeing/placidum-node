@@ -292,13 +292,13 @@ iframe[src*="bandcamp"] { background: #000; color-scheme: dark; }
 footer > div, footer > nav { margin-left: auto; margin-right: auto; }
 footer .footer-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; padding: 3rem 0; }
 footer h3 { font-size: 1.25rem; }
-/* the way back, between the details and Finis, set apart from them and centred: a Latin line that leads up to the surface of the page (ad superas auras, to the upper air: Aeneid VI, 128), in the moon's ink; before it the bubble arriving at the surface, from Leonardo's sketch of the air that rises through water (Codex Leicester); under it the five words, in the marginalia's letters without their dash. To the thumb the upper line answers a little above itself, the lower one a little below, so they never answer for each other */
+/* the way back, between the details and Finis, set apart from them and centred: a Latin line that leads up to the surface of the page (ad superas auras, to the upper air: Aeneid VI, 128), in the moon's ink; above it the bubble's path, coiling up through the water to the surface, from Leonardo's sketch of the air that rises through water (Codex Leicester); under it the five words, in the marginalia's letters without their dash. To the thumb the upper line answers a little above itself, the lower one a little below, so they never answer for each other */
 .way-up, footer > nav { text-align: center; }
 .way-up { margin-top: 1.5rem; }
-.way-up a { font-size: 1.125rem; letter-spacing: .03em; color: hsl(var(--luna)); }
+.way-up a { display: inline-block; font-size: 1.125rem; letter-spacing: .03em; color: hsl(var(--luna)); }
 .way-up a:hover { color: hsl(var(--iron-oxide)); }
 .way-up a::before { content: ''; position: absolute; inset: -12px -6px -3px; }
-.aurae-mark { display: inline-block; width: 32px; height: 13px; margin-right: 8px; vertical-align: -1px; background: currentColor; -webkit-mask: url(assets/aurae-mark.png) center / contain no-repeat; mask: url(assets/aurae-mark.png) center / contain no-repeat; }
+.aurae-mark { display: block; width: 30px; height: 34px; margin: 0 auto .35rem; background: currentColor; -webkit-mask: url(assets/aurae-mark.png) center / contain no-repeat; mask: url(assets/aurae-mark.png) center / contain no-repeat; }
 footer > nav { margin-top: .35rem; margin-bottom: 3.5rem; }
 footer > nav a { color: inherit; }
 footer > nav a::before { content: ''; position: absolute; inset: -3px -4px -12px; }
