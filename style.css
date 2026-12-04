@@ -30,6 +30,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   --verdigris: 139 30% 50%;
   --iron-oxide: 18 62% 63%;
   --ochre: 35 55% 68%;
+  --luna: 44 37% 41%;   /* the moon's ink */
 
   --ml-opacity: .14; --ml-scale: .69; --ml-blend: screen;   /* the fragment layer's tuning (see Mare Latens below) */
   --water-waver: 9; --water-calm: 1500; --water-soften: 1.1; --water-cool: .6; --water-luna: 3;   /* the water's tuning: how far a trace's edges waver just under the surface (px) and the depth where a third of that is left (px); how much a trace softens at the seabed (px) and how far it cools (0–1); the waver of the moon's image (px) */
@@ -104,7 +105,7 @@ table { border-collapse: collapse; width: 100%; }
 /* ===== Codex elements ===== */
 .codex-title { color: hsl(var(--ochre)); }
 .folio-number { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 0.75rem; font-variant: small-caps; letter-spacing: 0.1em; color: hsl(var(--iron-oxide)); }
-.marginalia { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 0.75rem; color: hsl(var(--muted-foreground)); font-style: italic; position: relative; }
+.marginalia, footer > nav { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 0.75rem; color: hsl(var(--muted-foreground)); font-style: italic; position: relative; }
 .marginalia::before { content: "⸻ "; opacity: 0.5; }
 .notes-header .marginalia a { color: inherit; }
 footer .marginalia.text-ultramarine { color: hsl(var(--muted-foreground)); }
@@ -291,10 +292,15 @@ iframe[src*="bandcamp"] { background: #000; color-scheme: dark; }
 footer > div, footer > nav { margin-left: auto; margin-right: auto; }
 footer .footer-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; padding: 3rem 0; }
 footer h3 { font-size: 1.25rem; }
-/* the way back, above Finis: a line that leads up to the surface of the page (a folio word, as Details and Finis are), and under it the five words. To the thumb the upper line answers a little above itself, the lower one a little below, so they never answer for each other */
-footer > nav { margin-bottom: 1.5rem; }
+/* the way back, between the details and Finis, set apart from them and centred: a Latin line that leads up to the surface of the page (ad superas auras, to the upper air: Aeneid VI, 128), in the moon's ink; before it the bubble arriving at the surface, from Leonardo's sketch of the air that rises through water (Codex Leicester); under it the five words, in the marginalia's letters without their dash. To the thumb the upper line answers a little above itself, the lower one a little below, so they never answer for each other */
+.way-up, footer > nav { text-align: center; }
+.way-up { margin-top: 1.5rem; }
+.way-up a { font-size: 1.125rem; letter-spacing: .03em; color: hsl(var(--luna)); }
+.way-up a:hover { color: hsl(var(--iron-oxide)); }
+.way-up a::before { content: ''; position: absolute; inset: -12px -6px -3px; }
+.aurae-mark { display: inline-block; width: 32px; height: 13px; margin-right: 8px; vertical-align: -1px; background: currentColor; -webkit-mask: url(assets/aurae-mark.png) center / contain no-repeat; mask: url(assets/aurae-mark.png) center / contain no-repeat; }
+footer > nav { margin-top: .35rem; margin-bottom: 3.5rem; }
 footer > nav a { color: inherit; }
-footer a.folio-number::before { content: ''; position: absolute; inset: -12px -6px -3px; }
 footer > nav a::before { content: ''; position: absolute; inset: -3px -4px -12px; }
 @media (min-width: 768px) {
   footer > div, footer > nav { max-width: min(900px, calc(100% - 300px)); }
