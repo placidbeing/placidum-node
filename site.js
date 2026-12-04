@@ -182,13 +182,15 @@
 
   // ===== 4b. THE WAY BACK =====
   // Ad superas auras leads to the top of the page without writing #top into
-  // the address; the reader's place in the keys goes up with it, to the logo.
+  // the address. When it was the keyboard that asked (a click with no count),
+  // the reader's place in the keys goes up with it, to the logo; a mouse or a
+  // finger moves no focus: Safari rings whatever a script focuses.
   // Without the script the link still works, as a plain #top.
   document.querySelectorAll('a[href="#top"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
       window.scrollTo(0, 0);
-      var home = document.querySelector('.logo-link');
+      var home = !e.detail && document.querySelector('.logo-link');
       if (home) home.focus({ preventScroll: true });
     });
   });
