@@ -243,13 +243,16 @@ footer { position: relative; margin-top: 6rem; }
 /* ===== Year indicator ===== */
 .year-indicator { position: fixed; right: 1.5rem; top: 50%; transform: translateY(-50%); z-index: 40; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
 .year-indicator.visible { opacity: 1; pointer-events: auto; }
-.year-indicator-btn { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; color: hsl(var(--muted-foreground) / 0.6); background: none; border: none; cursor: pointer; writing-mode: vertical-rl; text-orientation: mixed; transition: color 0.3s ease; padding: 0; }
+.year-indicator-btn { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; color: hsl(var(--muted-foreground) / 0.6); background: none; border: none; cursor: pointer; writing-mode: vertical-rl; text-orientation: mixed; transition: color 0.3s ease; padding: 0; position: relative; }
+/* the year answers to the thumb beyond its letters, out to the edge of the screen; nothing moves */
+.year-indicator-btn::before { content: ''; position: absolute; inset: -14px -1.5rem -14px -18px; }
 .year-indicator-btn:hover { color: hsl(var(--muted-foreground)); }
 @media (min-width: 1024px) { .year-indicator { right: 3rem; } }
-.year-dropdown { display: none; position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); background: hsl(var(--background) / 0.95); backdrop-filter: blur(4px); border: 1px solid hsl(var(--border) / 0.5); padding: 0.5rem 0.25rem; min-width: 4rem; }
-.year-dropdown.open { display: flex; flex-direction: column; gap: 0.25rem; }
-.year-dropdown button { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 0.75rem; letter-spacing: 0.08em; color: hsl(var(--muted-foreground) / 0.7); background: none; border: none; cursor: pointer; padding: 0.25rem 0.5rem; text-align: right; transition: color 0.2s ease; }
+.year-dropdown { display: none; position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); background: hsl(var(--background) / 0.95); backdrop-filter: blur(4px); border: 1px solid hsl(var(--border) / 0.5); padding: 0.375rem 0; min-width: 4rem; }
+.year-dropdown.open { display: flex; flex-direction: column; }
+.year-dropdown button { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 0.75rem; letter-spacing: 0.08em; color: hsl(var(--muted-foreground) / 0.7); background: none; border: none; cursor: pointer; padding: 0.375rem 0.75rem; text-align: right; transition: color 0.2s ease; }
 .year-dropdown button:hover { color: hsl(var(--foreground)); }
+@media (max-width: 767px) { .year-dropdown button { padding: 0.4375rem 1.125rem 0.4375rem 1.5rem; font-size: 0.8125rem; } }
 
 /* ===== Corpus ===== */
 .corpus-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
@@ -292,13 +295,13 @@ iframe[src*="bandcamp"] { background: #000; color-scheme: dark; }
 footer > div, footer > nav { margin-left: auto; margin-right: auto; }
 footer .footer-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; padding: 3rem 0; }
 footer h3 { font-size: 1.25rem; }
-/* the way back, on Notes and Shcaa only (the long pages), between the details and Finis, set apart from them and centred: a Latin line that leads up to the surface of the page (ad superas auras, to the upper air: Aeneid VI, 128), in the moon's ink; above it the bubble's path, coiling up through the water to the surface, from Leonardo's sketch of the air that rises through water (Codex Leicester); under it the five words, in the marginalia's letters without their dash, which every page carries, standing where the way back stands when a page has none. To the thumb the upper line answers a little above itself, the lower one a little below, so they never answer for each other */
+/* the way back, on Notes and Shcaa only (the long pages), between the details and Finis, set apart from them and centred: a Latin line that leads up to the surface of the page (ad superas auras, to the upper air: Aeneid VI, 128), in the moon's ink; before it the bubble arriving at the surface, from Leonardo's sketch of the air that rises through water (Codex Leicester); under it the five words, in the marginalia's letters without their dash, which every page carries, standing where the way back stands when a page has none. To the thumb the upper line answers a little above itself, the lower one a little below, so they never answer for each other */
 .way-up, footer > nav { text-align: center; }
 .way-up { margin-top: 1.5rem; }
-.way-up a { display: inline-block; font-size: 1.125rem; letter-spacing: .03em; color: hsl(var(--luna)); }
+.way-up a { font-size: 1.125rem; letter-spacing: .03em; color: hsl(var(--luna)); }
 .way-up a:hover { color: hsl(var(--iron-oxide)); }
 .way-up a::before { content: ''; position: absolute; inset: -12px -6px -3px; }
-.aurae-mark { display: block; width: 30px; height: 34px; margin: 0 auto .35rem; background: currentColor; -webkit-mask: url(assets/aurae-mark.png) center / contain no-repeat; mask: url(assets/aurae-mark.png) center / contain no-repeat; }
+.aurae-mark { display: inline-block; width: 32px; height: 13px; margin-right: 8px; vertical-align: -1px; background: currentColor; -webkit-mask: url(assets/aurae-mark.png) center / contain no-repeat; mask: url(assets/aurae-mark.png) center / contain no-repeat; }
 footer > nav { margin-top: 1.5rem; margin-bottom: 3.5rem; }
 .way-up + nav { margin-top: .35rem; }
 footer > nav a { color: inherit; }
@@ -416,6 +419,7 @@ footer > nav a::before { content: ''; position: absolute; inset: -3px -4px -12px
 #mare { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
 .ml-frag { position: absolute; background-size: contain; background-repeat: no-repeat; mix-blend-mode: var(--ml-blend); opacity: 0; transition: opacity 1.6s ease; }
 .ml-frag.surfaced { opacity: calc(var(--ml-opacity) * var(--depth, 1)); }
+.ml-frag.near { filter: var(--water); }
 #mare.mare-notes { --ml-opacity: .17; }   /* Notes carries the sea a little more strongly than the other pages */
 #mare.mare-palms { --ml-opacity: .16; }   /* Shcaa: the palms a touch less faded */
 #mare.mare-lucernae { --ml-opacity: .24; --ml-scale: .95; }   /* Chronicles: the lamps of Paris at night, larger and less faded than the sea */

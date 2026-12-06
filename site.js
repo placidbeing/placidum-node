@@ -186,6 +186,10 @@
   // the reader's place in the keys goes up with it, to the logo; a mouse or a
   // finger moves no focus: Safari rings whatever a script focuses.
   // Without the script the link still works, as a plain #top.
+  // An address that still ends in #top (a tab kept from before) loses it here,
+  // before the page is scrolled to it: Safari on a phone holds a page to its
+  // anchor at every layout, and drew the reader back up as the pictures came.
+  if (location.hash === '#top') history.replaceState(null, '', location.pathname + location.search);
   document.querySelectorAll('a[href="#top"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
@@ -268,7 +272,7 @@
       document.body.appendChild(mlSvg);
     }
     function mlWater(ripple, deep) {      // ripple 0–3: how much of the surface's waver reaches the trace; deep 0–5: how far down it lies
-      if (!ripple && !deep) return '';
+      if (!ripple && !deep) return 'none';
       var id = 'water-' + ripple + deep;
       if (!mlWaters[id]) {
         var t = deep / 5, c = mlTune.cool * t;
@@ -371,7 +375,7 @@
     }
 
     function mlDeal() {
-      mare.innerHTML = ''; mlFrags = [];
+      mlIO.disconnect(); mare.innerHTML = ''; mlFrags = [];
       // The day is Pantelleria's day (Europe/Rome): the sea turns with the same
       // tide for every visitor, wherever they read from.
       var tide;
@@ -484,15 +488,17 @@
         // the depth grows with the share of the column (the root makes the
         // first screens count, the years after deepen slowly)
         var under = Math.max(0, b.y + b.h / 2 - edge);
-        st.filter = mlWater(Math.round(3 * Math.exp(-under / mlTune.calm)), Math.round(5 * Math.sqrt(under / (docH - edge))));
+        st.setProperty('--water', mlWater(Math.round(3 * Math.exp(-under / mlTune.calm)), Math.round(5 * Math.sqrt(under / (docH - edge)))));
       });
     }
 
-    var mlIO = new IntersectionObserver(function (entries, obs) {
+    // A trace is under the water (.near, which gives it its filter) only while
+    // it is near the screen: Safari keeps a picture of every filtered element it
+    // has drawn, and a phone that had gone down the years ran out of memory.
+    var mlIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var el = e.target, src = el.getAttribute('data-src');
-        obs.unobserve(el);
+        var el = e.target, src = e.isIntersecting && el.getAttribute('data-src');
+        el.classList.toggle('near', e.isIntersecting);
         if (!src) return;
         el.removeAttribute('data-src');
         var img = new Image();
@@ -519,7 +525,13 @@
     // so the sea would depend on which arrived first, the fonts or the list.
     (document.fonts && document.fonts.ready || Promise.resolve()).then(function () {
       mlWaterInit();
-      window.addEventListener('resize', function () { clearTimeout(mlT); mlT = setTimeout(mlInit, 250); });
+      // a phone's bar folding away as the page scrolls is a resize too, of the
+      // height alone: nothing moved, and the observer below sees to the heights
+      var mlW = window.innerWidth;
+      window.addEventListener('resize', function () {
+        if (window.innerWidth === mlW) return;
+        mlW = window.innerWidth; clearTimeout(mlT); mlT = setTimeout(mlInit, 250);
+      });
       if (fBtn) fBtn.addEventListener('click', function () { setTimeout(mlLayout, 0); });
       if ('ResizeObserver' in window) {
         new ResizeObserver(function () { clearTimeout(mlT); mlT = setTimeout(mlLayout, 250); }).observe(mare.parentNode);
