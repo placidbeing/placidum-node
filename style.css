@@ -243,6 +243,9 @@ footer { position: relative; margin-top: 6rem; }
 /* ===== Year indicator ===== */
 .year-indicator { position: fixed; right: 1.5rem; top: 50%; transform: translateY(-50%); z-index: 40; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
 .year-indicator.visible { opacity: 1; pointer-events: auto; }
+/* beside the year, its measure: the scale Leonardo drew under the Vitruvian Man, stood upright at the page's edge: four cubits, the outer two cut in six palms (the fingers of the outermost palms are too fine for this size) */
+.year-indicator::after { content: ''; position: absolute; left: calc(100% + 6px); top: 50%; width: 10px; height: 121px; transform: translateY(-50%); pointer-events: none; color: hsl(var(--muted-foreground)); opacity: 0.5;
+  background: linear-gradient(currentColor, currentColor) right / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) top / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) bottom / 100% 1px no-repeat, repeating-linear-gradient(currentColor 0 1px, transparent 1px 30px) right / 7px 100% no-repeat, repeating-linear-gradient(currentColor 0 1px, transparent 1px 5px) right top / 4px 31px no-repeat, repeating-linear-gradient(currentColor 0 1px, transparent 1px 5px) right bottom / 4px 31px no-repeat; }
 .year-indicator-btn { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 0.75rem; letter-spacing: 0.1em; color: hsl(var(--muted-foreground) / 0.6); background: none; border: none; cursor: pointer; writing-mode: vertical-rl; text-orientation: mixed; transition: color 0.3s ease; padding: 0; position: relative; }
 /* the year answers to the thumb beyond its letters, out to the edge of the screen; nothing moves */
 .year-indicator-btn::before { content: ''; position: absolute; inset: -14px -1.5rem -14px -18px; }
@@ -368,7 +371,12 @@ footer > nav a::before { content: ''; position: absolute; inset: -3px -4px -12px
 .border-b { border-bottom: 1px solid hsl(var(--border)); }
 .border-soft { border-color: hsl(var(--border) / 0.2); }
 .border-firm { border-color: hsl(var(--border) / 0.4); }
+/* a track on Corpus: its name, its Latin, then its time at a little distance; on phones the name comes first, the Latin and the time under it */
+.track { display: flex; flex-wrap: wrap; align-items: baseline; }
+.track > div { display: contents; }
+.track > p { margin: 0 0 0 1.25rem; }
 .track-note { margin-left: 0.5rem; opacity: 0.7; }
+@media (max-width: 767px) { .track > div > :first-child { flex: 0 0 100%; } .track .track-note { margin-left: 0; } }
 .audio-note { color: hsl(var(--muted-foreground)); margin-top: 0.5rem; }
 .border-l-2 { border-left: 2px solid; }
 
