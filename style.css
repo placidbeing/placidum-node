@@ -321,9 +321,8 @@ footer > nav a::before { content: ''; position: absolute; inset: -3px -4px -12px
 
 /* ===== Premises ===== */
 /* the interlacing: in each .para the French, then its English under it, indented */
-.entrelacs { max-width: 36rem; }
 .entrelacs h1 { margin-bottom: 1.75rem; }
-.entrelacs h2 { font-style: normal; line-height: 1; margin: 3rem 0 1.25rem; }
+.entrelacs h2 { font-style: normal; line-height: 1; margin: 2rem 0 1.25rem; }
 .entrelacs .para + .para { margin-top: 1.75rem; }
 .entrelacs .para > div { font-size: 1.1875rem; line-height: 1.5; }
 .entrelacs .para > div + div { line-height: 1.4; padding-left: 1.75rem; }
