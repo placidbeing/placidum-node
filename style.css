@@ -319,6 +319,17 @@ footer > nav a::before { content: ''; position: absolute; inset: -3px -4px -12px
 .legal { margin-top: 4rem; padding-bottom: 1rem; font-family: 'Crimson Text', 'Georgia', serif; font-size: 10px; line-height: 1.6; color: hsl(var(--muted-foreground) / 0.4); text-align: center; }
 .legal p { margin: 0; }
 
+/* ===== Premises ===== */
+/* the interlacing: in each .para a French sentence, its English under it, indented, and so on in turn */
+.entrelacs { max-width: 36rem; }
+.entrelacs h1 { margin-bottom: 2.25rem; }
+.entrelacs h2 { font-style: normal; line-height: 1; margin: 4.5rem 0 1.75rem; }
+.entrelacs .para + .para { margin-top: 3.25rem; }
+.entrelacs .para > div { font-size: 1.1875rem; line-height: 1.625; }
+.entrelacs .para > :nth-child(even) { line-height: 1.5; margin-top: 0.2rem; padding-left: 2.5rem; }
+.entrelacs .para > :nth-child(even) + div { margin-top: 1.15rem; }
+@media (max-width: 767px) { .entrelacs .para > :nth-child(even) { padding-left: 1.5rem; } }
+
 /* ===== 404 ===== */
 .error-page { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; }
 
