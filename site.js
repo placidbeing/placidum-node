@@ -53,8 +53,7 @@
     if (!block) return;
     var btn = block.querySelector('.audio-play-btn');
     if (!btn) return;
-    var title = btn.getAttribute('data-title') || 'Play';
-    btn.textContent = (playing ? '⏸ ' : '▶ ') + title;
+    btn.classList.toggle('active', playing);
   }
 
   // ===== 2. IMAGE LIGHTBOX =====
