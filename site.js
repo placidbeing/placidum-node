@@ -318,12 +318,13 @@
         for (var i = 0; i < cr.length; i++) if (cr[i].width > 0) rects.push(cr[i]);
       }
       if (!rects.length) return null;
-      var top = rects[0].top, bottom = rects[0].bottom, right = rects[0].right, tops = {};
-      for (var j = 0; j < rects.length; j++) {
+      var top = rects[0].top, bottom = rects[0].bottom, right = rects[0].right, line = top, lines = 1;
+      for (var j = 1; j < rects.length; j++) {
+        if (Math.abs(rects[j].top - line) > 3) { line = rects[j].top; lines++; }   // two faces on one line stand a pixel or two apart
         top = Math.min(top, rects[j].top); bottom = Math.max(bottom, rects[j].bottom);
-        right = Math.max(right, rects[j].right); tops[Math.round(rects[j].top)] = 1;
+        right = Math.max(right, rects[j].right);
       }
-      return { top: top, bottom: bottom, right: right, lines: Object.keys(tops).length };
+      return { top: top, bottom: bottom, right: right, lines: lines };
     }
 
     // ---- anchors: entries oldest -> newest (keyed by date so keys survive new
@@ -360,7 +361,7 @@
         Array.prototype.forEach.call(main.querySelectorAll('h1, h2'), function (h, i) {
           if (h === mlTitle) return;   // the first title is the water's edge: nothing beside it
           var t = mlText(h);
-          if (t && t.lines === 1) out.push({ el: h, key: 'h' + i + h.textContent.trim().slice(0, 24) });
+          if (t && t.lines === 1) out.push({ el: h, key: 'h' + i + h.firstChild.textContent.trim().slice(0, 24) });
         });
         return out;
       }
