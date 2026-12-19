@@ -20,5 +20,5 @@
 - [Corpus](https://placidum.com/corpus.html): the catalogue, PLUM1. to PLUM8., each with its Bandcamp page.
 - [Chronicles](https://placidum.com/chronicles.html): long-form audio episodes.
 - [Premises](https://placidum.com/premises.html): the imprint's premises, in French and English.
-- [Shcaa](https://placidum.com/shcaa.html): the artist, his records, press.
+- [Shcaa](https://placidum.com/shcaa.html): the artist and his records.
 - [Ephemeris Lunae](https://placidum.com/almanac.html): tonight's moon, reckoned for a station on Pantelleria.

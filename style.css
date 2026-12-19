@@ -324,7 +324,7 @@ footer > nav a::before { content: ''; position: absolute; inset: -3px -4px -12px
 /* the interlacing: in each .para the French, then its English under it, indented */
 .entrelacs h1 { margin-bottom: 1.75rem; }
 .entrelacs h2 { font-style: normal; line-height: 1; margin: 2rem 0 1.25rem; }
-.entrelacs h2 span { opacity: 0.55; }
+.entrelacs h1 span, .entrelacs h2 span { opacity: 0.55; }
 .entrelacs .verse { margin: 0; }
 .entrelacs .verse > div { font-size: 2.15rem; font-style: italic; line-height: 1.3; }
 .entrelacs .verse figcaption { font-size: 1.0625rem; font-variant: small-caps; letter-spacing: 0.1em; line-height: 1.5; margin-top: 0.7rem; padding-left: 1.75rem; }
